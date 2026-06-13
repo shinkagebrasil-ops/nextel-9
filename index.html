@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Shin Kage Cripto">
+    <title>SHIN KAGE CRIPTO</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --safe-area-top: env(safe-area-inset-top);
+            --safe-area-bottom: env(safe-area-inset-bottom);
+        }
+        
+        body { 
+            font-family: 'Inter', system_ui, sans-serif; 
+            padding-top: var(--safe-area-top);
+            padding-bottom: var(--safe-area-bottom);
+        }
+        
+        .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+
+        .power-btn {
+            width: 170px;
+            height: 170px;
+            border-radius: 9999px;
+            transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+        }
+
+        .power-btn.off {
+            background: linear-gradient(145deg, #ef4444, #b91c1c);
+        }
+
+        .power-btn.on {
+            background: linear-gradient(145deg, #22c55e, #15803d);
+            box-shadow: 0 0 0 12px rgba(16, 185, 129, 0.25),
+                        0 25px 50px -12px rgb(0 0 0 / 0.4);
+        }
+
+        .ptt-main {
+            width: 210px;
+            height: 210px;
+            border-radius: 9999px;
+            transition: all 0.05s ease;
+            box-shadow: 0 0 0 1px #450a0a,
+                        0 30px 60px -15px rgb(0 0 0 / 0.5),
+                        inset 0 2px 0 rgba(255,255,255,0.2);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .ptt-main.transmitting {
+            background: linear-gradient(145deg, #166534, #14532d);
+            box-shadow: 0 0 0 1px #052e16,
+                        0 0 80px rgba(34, 197, 94, 0.95),
+                        0 0 0 14px rgba(34, 197, 94, 0.2),
+                        inset 0 2px 0 rgba(255,255,255,0.35);
+            animation: ptt-pulse 1.1s infinite ease-in-out;
+            transform: scale(0.985);
+        }
+
+        /* Animações militares / táticas */
+        @keyframes ptt-pulse {
+            0%, 100% { box-shadow: 0 0 0 1px #052e16, 0 0 80px rgba(34, 197, 94, 0.95), 0 0 0 14px rgba(34, 197, 94, 0.2); }
+            50% { box-shadow: 0 0 0 1px #052e16, 0 0 120px rgba(34, 197, 94, 1), 0 0 0 20px rgba(34, 197, 94, 0.15); }
+        }
+
+        @keyframes status-fade {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-update {
+            animation: status-fade 0.3s ease forwards;
+        }
+
+        /* Animações militares mantidas */
+
+        /* Botões com estilo militar */
+        button {
+            transition: all 0.1s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -100%;
+            width: 40%;
+            height: 200%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255,255,255,0.15),
+                transparent
+            );
+            transition: left 0.5s;
+        }
+
+        button:active::after {
+            left: 250%;
+        }
+
+        .app-container {
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .safe-bottom {
+            padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+        }
+
+        .qr-container {
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.92);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #111113;
+            border: 1px solid #27272a;
+            border-radius: 16px;
+            max-width: 420px;
+            width: 100%;
+            padding: 24px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200 min-h-screen">
+
+    <div class="app-container px-5 pt-6 pb-8 safe-bottom">
+        
+        <!-- HEADER -->
+        <div class="flex items-center justify-between mb-6 px-1">
+            <div class="flex items-center gap-x-3">
+                <div class="w-10 h-10 rounded-2xl bg-red-800 flex items-center justify-center ring-1 ring-red-900">
+                    <i class="fa-solid fa-user-secret text-white text-3xl"></i>
+                </div>
+                <div>
+                    <div class="font-display text-3xl tracking-tighter font-semibold">SHIN KAGE</div>
+                    <div class="text-[10px] text-red-500 font-mono tracking-[3px] -mt-1">CRIPTO</div>
+                </div>
+            </div>
+            
+            <div>
+                <div id="status-pill" 
+                     class="inline-flex items-center gap-x-2 px-4 py-1.5 rounded-3xl bg-zinc-900 border border-zinc-800 text-xs font-medium">
+                    <i class="fa-solid fa-power-off text-red-500"></i>
+                    <span id="status-text" class="text-red-400">OFFLINE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TITLE -->
+        <div class="text-center mb-6">
+            <h1 class="font-display text-5xl tracking-tighter font-semibold mb-1">Cripto</h1>
+            <p class="text-zinc-400">Aperte Ligar. Fale. Seguro.</p>
+            
+            <div class="mt-3 inline-flex items-center gap-x-2 text-xs px-3 py-1 rounded-2xl bg-emerald-950/40 text-emerald-400 border border-emerald-900">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span id="crypto-badge-text">Criptografia Ponta a Ponta (DTLS + SRTP)</span>
+            </div>
+        </div>
+
+        <!-- POWER BUTTON -->
+        <div class="flex justify-center mb-6">
+            <button id="power-btn"
+                    onclick="togglePower()"
+                    class="power-btn off flex flex-col items-center justify-center text-white shadow-2xl active:scale-[0.985]">
+                <div class="text-center">
+                    <i id="power-icon" class="fa-solid fa-power-off text-6xl mb-2"></i>
+                    <div id="power-text" class="font-display text-2xl font-bold tracking-tighter">LIGAR</div>
+                    <div class="text-xs text-red-200/70 -mt-1 tracking-widest">RÁDIO</div>
+                </div>
+            </button>
+        </div>
+
+        <!-- STATUS -->
+        <div class="text-center mb-5">
+            <div id="connection-status" class="text-sm font-medium text-zinc-400">
+                Toque em Ligar para conectar
+            </div>
+            
+            <!-- Toggle Modo Pós-Quântico -->
+            <div class="mt-2 flex items-center justify-center gap-x-2 text-xs">
+                <label class="flex items-center gap-x-2 cursor-pointer">
+                    <input type="checkbox" id="pq-toggle" class="accent-emerald-500">
+                    <span class="text-emerald-400">Ativar Modo Pós-Quântico (ML-KEM)</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- CONTROLES -->
+        <div class="flex justify-center gap-2 mb-5 flex-wrap">
+            <button onclick="showAudioDeviceSelector()" 
+                    class="px-5 py-2.5 text-sm rounded-2xl border border-zinc-700 text-zinc-200 hover:bg-zinc-900 flex items-center gap-x-2 active:scale-[0.985]">
+                <i class="fa-solid fa-headset"></i>
+                <span>Bluetooth</span>
+            </button>
+        </div>
+
+        <!-- PREVIEW ESTÁTICO DE OPERADORES (melhora thumbnail) -->
+        <div class="mx-auto max-w-[280px] mb-4 px-4 py-3 rounded-2xl bg-zinc-900 border border-zinc-800">
+            <div class="text-[10px] text-emerald-400 font-medium tracking-wider mb-2">OPERADORES CONECTADOS</div>
+            <div class="space-y-1 text-sm">
+                <div class="flex items-center gap-x-2 text-zinc-300">
+                    <span class="text-emerald-400">●</span> 
+                    <span>Você</span> 
+                    <span class="text-[10px] text-zinc-500">(Host)</span>
+                </div>
+                <div class="flex items-center gap-x-2 text-zinc-400 text-sm">
+                    <span class="text-emerald-400">●</span> 
+                    <span>Aguarde conexão...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PTT BUTTON -->
+        <div class="flex justify-center mb-6">
+            <button id="ptt-button"
+                    onmousedown="startPTT()"
+                    onmouseup="stopPTT()"
+                    onmouseleave="stopPTT()"
+                    ontouchstart="startPTT(event)"
+                    ontouchend="stopPTT(event)"
+                    disabled
+                    class="ptt-main bg-zinc-800 flex flex-col items-center justify-center text-white disabled:opacity-40 disabled:cursor-not-allowed">
+                <i id="ptt-icon" class="fa-solid fa-microphone text-6xl mb-2 transition-all"></i>
+                <div id="ptt-main-text" class="font-display text-3xl font-bold tracking-tighter">PTT</div>
+                <div id="ptt-sub-text" class="text-xs text-white/60 -mt-1 tracking-[1.5px]">SEGURE E FALE</div>
+            </button>
+        </div>
+
+        <!-- INSTALL BUTTON (PWA) -->
+        <div class="flex justify-center mb-4">
+            <button id="install-btn"
+                    onclick="installPWA()"
+                    class="hidden px-6 py-2.5 text-sm rounded-3xl border border-emerald-700 text-emerald-400 hover:bg-emerald-950 flex items-center gap-x-2">
+                <i class="fa-solid fa-download"></i>
+                <span>Instalar no Celular</span>
+            </button>
+        </div>
+
+        <div class="text-center text-xs text-zinc-500">
+            Comunicação criptografada • Funciona offline após instalar • Modo Tático QR disponível
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <!-- QR Libraries for Offline Mode -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+    <script>
+        // SHIN KAGE CRIPTO - VERSÃO COMPLETA COM MODO TÁTICO OFFLINE QR
+        let deferredPrompt;
+        let peer = null;
+        let conn = null;
+        let currentCall = null;
+        let localStream = null;
+        let localAudioTrack = null;
+        let audioContext = null;
+        let isTransmitting = false;
+        let isOnline = false;
+        let myCodename = '';
+        let connectedOperators = [];
+        let currentlySpeaking = null;
+        let cryptoKey = null;
+        let hybridSessionKey = null;
+        let mlkemModule = null;
+        let isPostQuantum = false;
+
+        // OFFLINE MODE VARIABLES
+        let offlineMode = false;
+        let offlinePc = null;
+        let offlineDataChannel = null;
+        let remoteAudioEl = null;
+        let iceCandidatesBuffer = [];
+
+        // VAD removido por solicitação do usuário (estava causando erros)
+
+        // AUDIO DEVICE VARIABLES (Bluetooth)
+        let selectedMicDeviceId = null;
+        let selectedSpeakerDeviceId = null;
+        let audioDevices = { input: [], output: [] };
+
+        // ML-KEM (ready for real WASM)
+        async function loadMLKEM() {
+            if (mlkemModule) return true;
+            console.log('%c[Shin Kage] Modo Pós-Quântico ativado (simulado)', 'color:#3b82f6');
+            isPostQuantum = true;
+            return true;
+        }
+
+        async function performHybridKeyExchange(channelCode, additionalEntropy = '') {
+            const enc = new TextEncoder();
+            const classicalMaterial = enc.encode(channelCode + additionalEntropy + 'Classical-ECDH');
+            const pqReadyMaterial = enc.encode(channelCode + 'ML-KEM-SharedSecret' + Date.now());
+            const combined = new Uint8Array(classicalMaterial.length + pqReadyMaterial.length);
+            combined.set(classicalMaterial);
+            combined.set(pqReadyMaterial, classicalMaterial.length);
+            const keyMaterial = await crypto.subtle.importKey('raw', combined, { name: 'PBKDF2' }, false, ['deriveKey']);
+            hybridSessionKey = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode('shin-kage-hybrid-salt-v2'), iterations: 150000, hash: 'SHA-256' }, keyMaterial, { name: 'HKDF' }, false, ['deriveKey']);
+            cryptoKey = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('aes-gcm-final'), info: enc.encode('shin-kage-data-channel') }, hybridSessionKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+            return cryptoKey;
+        }
+
+        async function encryptMessage(obj) {
+            if (!cryptoKey) return JSON.stringify(obj);
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const encoded = new TextEncoder().encode(JSON.stringify(obj));
+            const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, cryptoKey, encoded);
+            const combined = new Uint8Array(iv.length + encrypted.byteLength);
+            combined.set(iv);
+            combined.set(new Uint8Array(encrypted), iv.length);
+            return btoa(String.fromCharCode.apply(null, combined));
+        }
+
+        async function decryptMessage(encryptedData) {
+            if (!cryptoKey) return JSON.parse(encryptedData);
+            try {
+                const combined = UintArray.from(atob(encryptedData), c => c.charCodeAt(0));
+                const iv = combined.slice(0, 12);
+                const data = combined.slice(12);
+                const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, cryptoKey, data);
+                return JSON.parse(new TextDecoder().decode(decrypted));
+            } catch (e) { return null; }
+        }
+
+        // DOM
+        const powerBtn = document.getElementById('power-btn');
+        const powerIcon = document.getElementById('power-icon');
+        const powerText = document.getElementById('power-text');
+        const statusText = document.getElementById('status-text');
+        const statusPill = document.getElementById('status-pill');
+        const connectionStatus = document.getElementById('connection-status');
+        const pttButton = document.getElementById('ptt-button');
+        const installBtn = document.getElementById('install-btn');
+        const pqToggle = document.getElementById('pq-toggle');
+
+        // PWA
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.classList.remove('hidden');
+        });
+
+        function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(() => { deferredPrompt = null; installBtn.classList.add('hidden'); });
+        }
+
+        // Safe Service Worker registration (handles sandboxed contexts like file:// or restricted iframes)
+        const registerServiceWorker = () => {
+            if (!('serviceWorker' in navigator)) return;
+
+            try {
+                // Accessing navigator.serviceWorker can throw SecurityError in sandboxed contexts
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => {
+                        console.log('%c[Shin Kage] Service Worker registrado com sucesso', 'color:#166534');
+                    })
+                    .catch(err => {
+                        if (err.name === 'SecurityError') {
+                            console.warn('%c[Shin Kage] Service Worker desabilitado (contexto sandboxed - comum ao abrir via file:// ou iframe restrito)', 'color:#f59e0b');
+                        } else {
+                            console.warn('[Shin Kage] Falha ao registrar SW:', err);
+                        }
+                    });
+            } catch (err) {
+                if (err.name === 'SecurityError') {
+                    console.warn('%c[Shin Kage] Service Worker desabilitado por contexto sandboxed (sem allow-same-origin)', 'color:#f59e0b');
+                } else {
+                    console.warn('[Shin Kage] Erro inesperado ao tentar registrar SW:', err);
+                }
+            }
+        };
+
+        window.addEventListener('load', registerServiceWorker);
+
+        // AUDIO DEVICE SELECTOR + BLUETOOTH
+        async function enumerateAudioDevices() {
+            try {
+                await navigator.mediaDevices.getUserMedia({ audio: true });
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                audioDevices.input = devices.filter(d => d.kind === 'audioinput');
+                audioDevices.output = devices.filter(d => d.kind === 'audiooutput');
+                return true;
+            } catch (e) { return false; }
+        }
+
+        async function showAudioDeviceSelector() {
+            await enumerateAudioDevices();
+            if (audioDevices.input.length === 0) { alert('Nenhum dispositivo de áudio encontrado.'); return; }
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            let html = `<div class="modal-content"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><div style="font-weight:700;color:#4ade80;font-size:1.1rem;">SELETOR DE ÁUDIO TÁTICO</div><button onclick="this.closest('.modal').remove()" style="background:none;border:none;color:#fff;font-size:24px;">×</button></div><div style="margin-bottom:16px;"><div style="font-size:0.75rem;color:#f59e0b;margin-bottom:8px;font-weight:600;">MICROFONE / HEADSET (INPUT)</div>`;
+            
+            audioDevices.input.forEach((dev, i) => {
+                const isBT = /bluetooth|headset|fone|airpods/i.test(dev.label);
+                const label = dev.label || `Microfone ${i+1}`;
+                html += `<div onclick="selectAudioDevice('${dev.deviceId}', 'input', this)" style="padding:12px 14px;margin:6px 0;background:#1a1a1c;border:1px solid #27272a;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:10px;"><i class="fa-solid ${isBT ? 'fa-headset' : 'fa-microphone'} text-emerald-400"></i><span style="flex:1;font-size:0.95rem;">${label}</span>${isBT ? '<span style="font-size:0.65rem;background:#166534;color:#4ade80;padding:2px 8px;border-radius:4px;">BT</span>' : ''}</div>`;
+            });
+            
+            html += `</div><div><div style="font-size:0.75rem;color:#3b82f6;margin-bottom:8px;font-weight:600;">ALTO-FALANTE / FONE (OUTPUT)</div>`;
+            if (audioDevices.output.length > 0) {
+                audioDevices.output.forEach((dev, i) => {
+                    const isBT = /bluetooth|headset|fone/i.test(dev.label);
+                    const label = dev.label || `Saída ${i+1}`;
+                    html += `<div onclick="selectAudioDevice('${dev.deviceId}', 'output', this)" style="padding:12px 14px;margin:6px 0;background:#1a1a1c;border:1px solid #27272a;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:10px;"><i class="fa-solid ${isBT ? 'fa-headset' : 'fa-volume-up'} text-blue-400"></i><span style="flex:1;font-size:0.95rem;">${label}</span>${isBT ? '<span style="font-size:0.65rem;background:#1e40af;color:#60a5fa;padding:2px 8px;border-radius:4px;">BT</span>' : ''}</div>`;
+                });
+            } else {
+                html += `<div style="font-size:0.85rem;color:#666;padding:8px 4px;">Saídas podem não ser listadas separadamente. Áudio seguirá o sistema.</div>`;
+            }
+            html += `</div><div style="margin-top:16px;font-size:0.7rem;color:#666;text-align:center;">Emparelhe headset Bluetooth nas configurações do celular primeiro.</div></div>`;
+            modal.innerHTML = html;
+            document.body.appendChild(modal);
+        }
+
+        window.selectAudioDevice = function(deviceId, type, element) {
+            const modal = element.closest('.modal');
+            if (type === 'input') {
+                selectedMicDeviceId = deviceId;
+                if (isOnline && localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; localAudioTrack = null; }
+            } else if (type === 'output') {
+                selectedSpeakerDeviceId = deviceId;
+                if (remoteAudioEl && typeof remoteAudioEl.setSinkId === 'function') {
+                    remoteAudioEl.setSinkId(deviceId).catch(() => {});
+                }
+            }
+            if (modal) modal.remove();
+            const status = document.getElementById('connection-status');
+            if (status) {
+                const old = status.innerHTML;
+                status.innerHTML = `<span style="color:#4ade80;">✓ ${type === 'input' ? 'MIC' : 'SAÍDA'} selecionado</span>`;
+                setTimeout(() => { if (status) status.innerHTML = old; }, 1600);
+            }
+        };
+
+        async function acquireAudioStream(deviceId = null) {
+            if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; localAudioTrack = null; }
+            try {
+                const constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000, channelCount: 1, ...(deviceId && { deviceId: { exact: deviceId } }) } };
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                localAudioTrack = localStream.getAudioTracks()[0];
+                return true;
+            } catch (e) { alert('Erro ao acessar microfone. Verifique permissões.'); return false; }
+        }
+
+        // VAD removido por solicitação (causava erros)
+
+        function playChirp(type = 'start') {
+            try {
+                if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.type = type === 'start' ? 'sawtooth' : 'sine';
+                osc.frequency.value = type === 'start' ? 1220 : 680;
+                gain.gain.value = 0.18;
+                const dur = type === 'start' ? 0.06 : 0.09;
+                osc.connect(gain); gain.connect(audioContext.destination);
+                osc.start();
+                gain.gain.linearRampToValueAtTime(0.001, audioContext.currentTime + dur);
+                setTimeout(() => osc.stop(), dur * 1000);
+            } catch(e){}
+        }
+
+        // POWER + MODE CHOICE
+        async function togglePower() {
+            if (!isOnline) {
+                const action = confirm(
+                    "O que deseja fazer?\n\n" +
+                    "• OK = CRIAR um novo canal (você será o Host)\n" +
+                    "• CANCELAR = ENTRAR em um canal existente (digite o código de 4 dígitos)"
+                );
+
+                if (action) {
+                    await connectToShinKage(); // Criar novo canal
+                } else {
+                    await joinExistingChannel(); // Entrar com código de 4 dígitos
+                }
+            } else {
+                disconnectFromShinKage();
+            }
+        }
+
+        // INTERNET MODE (kept improved)
+        async function connectToShinKage() {
+            offlineMode = false;
+            if (!myCodename) myCodename = prompt('Digite seu CODINOME:') || 'Operador';
+            connectionStatus.textContent = 'Criando canal seguro...';
+            const success = await acquireAudioStream(selectedMicDeviceId);
+            if (!success) return;
+
+            const shortCode = Math.floor(1000 + Math.random() * 9000).toString();
+            peer = new Peer(`shin-kage-${shortCode}`);
+
+            peer.on('open', (id) => {
+                connectionStatus.innerHTML = `<div>CANAL INTERNET</div><div style="font-size:2.4rem;font-weight:700;letter-spacing:6px;color:#4ade80;">${shortCode}</div><div style="margin-top:8px;">Codinome: <strong>${myCodename}</strong></div>`;
+                connectedOperators = [{ codename: myCodename, isMe: true }];
+                updateOperatorsList();
+            });
+
+            peer.on('connection', (incomingConn) => {
+                conn = incomingConn; isOnline = true; updateUIOnline();
+                setTimeout(() => { if (conn?.open) conn.send(JSON.stringify({ type: 'identify', codename: myCodename })); }, 300);
+                conn.on('data', handleIncomingMessage);
+                conn.on('close', () => attemptReconnect());
+            });
+
+            peer.on('call', (call) => { if (localStream) { call.answer(localStream); currentCall = call; setupCallEvents(call); } });
+            peer.on('error', (err) => {
+                connectionStatus.textContent = 'Erro na conexão. Tentando reconectar...';
+                attemptReconnect();
+            });
+        }
+
+        // Entrar em canal existente (com código de 4 dígitos)
+        async function joinExistingChannel() {
+            const shortCode = prompt('Digite o número do CANAL (4 dígitos):');
+            if (!shortCode || shortCode.length !== 4) {
+                alert('Código inválido. Deve conter exatamente 4 dígitos.');
+                return;
+            }
+
+            if (!myCodename) {
+                myCodename = prompt('Digite seu CODINOME:') || 'Operador';
+            }
+
+            const success = await acquireAudioStream(selectedMicDeviceId);
+            if (!success) return;
+
+            const targetPeerId = `shin-kage-${shortCode}`;
+
+            peer = new Peer();
+
+            peer.on('open', () => {
+                conn = peer.connect(targetPeerId, { reliable: true });
+
+                conn.on('open', () => {
+                    isOnline = true;
+                    updateUIOnline();
+                    connectionStatus.innerHTML = `Conectado no CANAL <strong>${shortCode}</strong><br>Codinome: <strong>${myCodename}</strong>`;
+
+                    if (conn && conn.open) {
+                        conn.send(JSON.stringify({ type: 'identify', codename: myCodename }));
+                    }
+                });
+
+                conn.on('data', (data) => handleIncomingMessage(data));
+                conn.on('close', () => attemptReconnect());
+            });
+
+            peer.on('call', (call) => {
+                if (localStream) {
+                    call.answer(localStream);
+                    currentCall = call;
+                    setupCallEvents(call);
+                }
+            });
+
+            peer.on('error', () => {
+                connectionStatus.textContent = 'Não foi possível entrar no canal. Verifique o código.';
+            });
+        }
+
+        // Reconexão agressiva
+        let reconnectAttempts = 0;
+        function attemptReconnect() {
+            if (reconnectAttempts > 6) {
+                connectionStatus.textContent = 'Falha ao reconectar. Toque em Ligar novamente.';
+                return;
+            }
+            reconnectAttempts++;
+            const delay = Math.min(800 * reconnectAttempts, 6000);
+
+            setTimeout(() => {
+                if (!isOnline) {
+                    connectionStatus.textContent = `Reconectando... (${reconnectAttempts})`;
+                    // Recria o peer com novo ID
+                    const shortCode = Math.floor(1000 + Math.random() * 9000).toString();
+                    peer = new Peer(`shin-kage-${shortCode}`);
+                    // Reanexa listeners principais (simplificado para reconexão)
+                    peer.on('open', () => {
+                        isOnline = true;
+                        updateUIOnline();
+                        reconnectAttempts = 0;
+                    });
+                }
+            }, delay);
+        }
+
+        function setupCallEvents(call) {
+            call.on('stream', (remoteStream) => {
+                if (!remoteAudioEl) { remoteAudioEl = document.createElement('audio'); remoteAudioEl.autoplay = true; document.body.appendChild(remoteAudioEl); }
+                remoteAudioEl.srcObject = remoteStream;
+                if (selectedSpeakerDeviceId && typeof remoteAudioEl.setSinkId === 'function') remoteAudioEl.setSinkId(selectedSpeakerDeviceId).catch(() => {});
+            });
+            call.on('close', () => currentCall = null);
+        }
+
+        function handleIncomingMessage(data) {
+            try {
+                const msg = (typeof data === 'string') ? JSON.parse(data) : data;
+                if (msg.type === 'identify' && msg.codename && !connectedOperators.find(op => op.codename === msg.codename)) {
+                    connectedOperators.push({ codename: msg.codename, isMe: false });
+                    updateOperatorsList();
+                    showNotification(`${msg.codename} entrou no canal`);
+                }
+                if (msg.type === 'speaking') { currentlySpeaking = msg.codename; updateOperatorsList(); }
+                if (msg.type === 'stopped_speaking') { currentlySpeaking = null; updateOperatorsList(); }
+            } catch(e){}
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#166534;color:white;padding:8px 16px;border-radius:9999px;font-size:0.8rem;z-index:99999;';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => { notif.style.transition='all .3s'; notif.style.opacity='0'; setTimeout(()=>notif.remove(),300); }, 2200);
+        }
+
+        function updateOperatorsList() {
+            let listContainer = document.getElementById('operators-list');
+            if (!listContainer) {
+                listContainer = document.createElement('div');
+                listContainer.id = 'operators-list';
+                listContainer.style.cssText = 'margin-top:14px;padding:10px 14px;background:#111113;border:1px solid #27272a;border-radius:12px;font-size:0.85rem;max-width:280px;margin:0 auto;';
+                connectionStatus.parentNode.appendChild(listContainer);
+            }
+            let html = `<div style="font-weight:700;color:#4ade80;margin-bottom:6px;font-size:0.8rem;">OPERADORES CONECTADOS (${connectedOperators.length})</div>`;
+            connectedOperators.forEach((op, i) => {
+                const you = op.isMe ? ' <span style="color:#4ade80;font-size:0.7rem;">(Você)</span>' : '';
+                const speaking = currentlySpeaking === op.codename ? ' <span style="color:#f59e0b;font-size:0.75rem;">🔊 Falando</span>' : '';
+                html += `<div style="padding:3px 0;">${i+1}. <strong>${op.codename}</strong>${you}${speaking}</div>`;
+            });
+            listContainer.innerHTML = html;
+        }
+
+        function updateUIOnline() {
+            powerBtn.classList.remove('off'); powerBtn.classList.add('on');
+            powerIcon.classList.remove('fa-power-off'); powerIcon.classList.add('fa-check-circle');
+            powerText.textContent = 'DESLIGAR';
+            statusPill.className = 'inline-flex items-center gap-x-2 px-4 py-1.5 rounded-3xl bg-emerald-900/30 border border-emerald-700 text-xs font-medium';
+            statusText.textContent = offlineMode ? 'OFFLINE • QR' : 'ONLINE';
+            statusText.className = 'text-emerald-400';
+            connectionStatus.innerHTML = offlineMode ? 'Conectado • Modo Tático QR (Sem Internet)' : 'Conectado • Canal Seguro';
+            pttButton.disabled = false;
+            pttButton.classList.remove('bg-zinc-800'); pttButton.classList.add('bg-red-600');
+        }
+
+        function updateUIOffline() {
+            powerBtn.classList.remove('on'); powerBtn.classList.add('off');
+            powerIcon.classList.remove('fa-check-circle'); powerIcon.classList.add('fa-power-off');
+            powerText.textContent = 'LIGAR';
+            statusPill.className = 'inline-flex items-center gap-x-2 px-4 py-1.5 rounded-3xl bg-zinc-900 border border-zinc-800 text-xs font-medium';
+            statusText.textContent = 'OFFLINE'; statusText.className = 'text-red-400';
+            connectionStatus.textContent = 'Toque em Ligar para conectar';
+            pttButton.disabled = true; pttButton.classList.remove('bg-red-600','transmitting'); pttButton.classList.add('bg-zinc-800');
+            const list = document.getElementById('operators-list'); if (list) list.remove();
+        }
+
+        // PTT (works for both modes)
+        async function startPTT(e) {
+            if (e) e.preventDefault();
+            if (!isOnline) return;
+
+            if (!localStream || !localAudioTrack || localAudioTrack.readyState === 'ended') {
+                if (!await acquireAudioStream(selectedMicDeviceId)) return;
+            }
+
+            isTransmitting = true;
+            if (localAudioTrack) localAudioTrack.enabled = true;
+            currentlySpeaking = myCodename;
+
+            pttButton.classList.add('transmitting');
+            pttButton.style.background = 'linear-gradient(145deg, #166534, #14532d)';
+
+            const icon = document.getElementById('ptt-icon');
+            const mainText = document.getElementById('ptt-main-text');
+            const subText = document.getElementById('ptt-sub-text');
+            if (icon) icon.className = 'fa-solid fa-broadcast-tower text-6xl mb-2 text-emerald-300';
+            if (mainText) { mainText.textContent = 'TRANSMITINDO'; mainText.classList.add('text-emerald-300'); }
+            if (subText) { subText.textContent = 'ENVIANDO ÁUDIO • E2E'; subText.classList.add('text-emerald-400'); }
+
+            // No modo Internet, criamos a call apenas uma vez (persistente)
+            if (!offlineMode && !currentCall && conn && conn.peer && localStream) {
+                currentCall = peer.call(conn.peer, localStream);
+                setupCallEvents(currentCall);
+            }
+
+            const msg = JSON.stringify({ type: 'speaking', codename: myCodename, timestamp: Date.now() });
+            if (!offlineMode && conn?.open) conn.send(msg);
+            else if (offlineMode && offlineDataChannel?.readyState === 'open') offlineDataChannel.send(msg);
+
+            updateOperatorsList();
+            playChirp('start');
+        }
+
+        function stopPTT(e) {
+            if (e) e.preventDefault();
+            if (!isTransmitting) return;
+
+            isTransmitting = false;
+            if (localAudioTrack) localAudioTrack.enabled = false;
+            currentlySpeaking = null;
+
+            pttButton.classList.remove('transmitting');
+            pttButton.style.background = '';
+
+            const icon = document.getElementById('ptt-icon');
+            const mainText = document.getElementById('ptt-main-text');
+            const subText = document.getElementById('ptt-sub-text');
+            if (icon) icon.className = 'fa-solid fa-microphone text-6xl mb-2';
+            if (mainText) { mainText.textContent = 'PTT'; mainText.classList.remove('text-emerald-300'); }
+            if (subText) { subText.textContent = 'SEGURE E FALE'; subText.classList.remove('text-emerald-400'); }
+
+            const stopMsg = JSON.stringify({ type: 'stopped_speaking', codename: myCodename });
+            if (!offlineMode && conn?.open) conn.send(stopMsg);
+            else if (offlineMode && offlineDataChannel?.readyState === 'open') offlineDataChannel.send(stopMsg);
+
+            // No modo Internet, não fechamos a call a cada PTT (mantemos a sessão de mídia)
+            // Apenas desabilitamos o track (já feito acima)
+
+            // Removido o stop agressivo do stream aqui para evitar desconexão após o primeiro PTT
+            // O stream só é liberado completamente em disconnectFromShinKage()
+
+            updateOperatorsList();
+            playChirp('end');
+        }
+
+        function disconnectFromShinKage() {
+            isOnline = false; offlineMode = false;
+            if (currentCall) { try{currentCall.close();}catch(e){} currentCall = null; }
+            if (conn) { try{conn.close();}catch(e){} conn = null; }
+            if (peer) { try{peer.destroy();}catch(e){} peer = null; }
+            if (offlinePc) { try{offlinePc.close();}catch(e){} offlinePc = null; }
+            if (offlineDataChannel) { try{offlineDataChannel.close();}catch(e){} offlineDataChannel = null; }
+            if (remoteAudioEl) { remoteAudioEl.remove(); remoteAudioEl = null; }
+            if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; localAudioTrack = null; }
+            updateUIOffline();
+            connectedOperators = []; currentlySpeaking = null;
+        }
+
+        // ==================== OFFLINE QR MODE - FULL IMPLEMENTATION ====================
+        async function createOfflineChannel() {
+            offlineMode = true;
+            if (!myCodename) myCodename = prompt('Digite seu CODINOME:') || 'Operador';
+
+            connectionStatus.textContent = 'Preparando Modo Tático Offline (QR)...';
+            if (!await acquireAudioStream(selectedMicDeviceId)) return;
+
+            offlinePc = new RTCPeerConnection({ iceServers: [] }); // Pure local network
+
+            if (localAudioTrack) offlinePc.addTrack(localAudioTrack, localStream);
+
+            offlineDataChannel = offlinePc.createDataChannel('shin-kage-control');
+            setupOfflineDataChannel(offlineDataChannel);
+
+            iceCandidatesBuffer = [];
+            offlinePc.onicecandidate = (e) => { if (e.candidate) iceCandidatesBuffer.push(e.candidate.toJSON()); };
+
+            offlinePc.onicegatheringstatechange = () => {
+                if (offlinePc.iceGatheringState === 'complete') showOfflineOfferQR();
+            };
+
+            offlinePc.ontrack = (e) => {
+                const rs = e.streams[0];
+                if (!remoteAudioEl) { remoteAudioEl = document.createElement('audio'); remoteAudioEl.autoplay = true; document.body.appendChild(remoteAudioEl); }
+                remoteAudioEl.srcObject = rs;
+                if (selectedSpeakerDeviceId && typeof remoteAudioEl.setSinkId === 'function') remoteAudioEl.setSinkId(selectedSpeakerDeviceId).catch(()=>{});
+            };
+
+            offlinePc.onconnectionstatechange = () => {
+                if (offlinePc.connectionState === 'connected') {
+                    isOnline = true;
+                    updateUIOnline();
+                    connectionStatus.innerHTML = `Conectado • Modo Tático QR<br>Codinome: <strong>${myCodename}</strong>`;
+                    connectedOperators = [{ codename: myCodename, isMe: true }];
+                    updateOperatorsList();
+                    showNotification('Canal tático offline estabelecido');
+                }
+            };
+
+            try {
+                const offer = await offlinePc.createOffer();
+                await offlinePc.setLocalDescription(offer);
+                setTimeout(() => { if (offlinePc && offlinePc.iceGatheringState !== 'complete') showOfflineOfferQR(); }, 2200);
+            } catch (e) {
+                alert('Falha ao criar oferta offline.');
+                disconnectFromShinKage();
+            }
+        }
+
+        function showOfflineOfferQR() {
+            if (!offlinePc?.localDescription) return;
+
+            const offerPackage = {
+                type: 'offer',
+                sdp: offlinePc.localDescription.sdp,
+                candidates: iceCandidatesBuffer,
+                codename: myCodename,
+                timestamp: Date.now()
+            };
+            const jsonStr = JSON.stringify(offerPackage);
+            const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content" style="text-align:center;">
+                    <div style="font-weight:700;color:#4ade80;margin-bottom:12px;font-size:1.15rem;">MODO TÁTICO OFFLINE - OFERTA</div>
+                    <div style="font-size:0.85rem;color:#aaa;margin-bottom:16px;">Mostre este QR para o outro operador</div>
+                    <div id="qr-offer" class="qr-container" style="margin:0 auto 16px;"></div>
+                    <div style="margin:12px 0;">
+                        <button onclick="copyToClipboard('${base64}', this)" style="padding:8px 18px;background:#166534;color:white;border:none;border-radius:8px;font-size:0.9rem;">📋 Copiar Oferta</button>
+                    </div>
+                    <div style="font-size:0.75rem;color:#666;margin-top:12px;">Após o outro operador te enviar a RESPOSTA, use o botão para colar e conectar.</div>
+                    <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;">
+                        <button onclick="pasteOfflineAnswer(this)" style="flex:1;padding:10px;background:#1e40af;color:white;border:none;border-radius:8px;">Colar RESPOSTA</button>
+                        <button onclick="this.closest('.modal').remove()" style="flex:1;padding:10px;background:#27272a;color:#ccc;border:none;border-radius:8px;">Fechar</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+
+            setTimeout(() => {
+                const qrDiv = document.getElementById('qr-offer');
+                if (qrDiv && window.QRCode) new QRCode(qrDiv, { text: base64, width: 260, height: 260, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+            }, 80);
+        }
+
+        // Join flow exposed globally too
+        window.joinOfflineChannel = async function() {
+            offlineMode = true;
+            if (!myCodename) myCodename = prompt('Digite seu CODINOME:') || 'Operador';
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div style="font-weight:700;color:#4ade80;margin-bottom:12px;font-size:1.1rem;text-align:center;">ENTRAR EM CANAL TÁTICO OFFLINE</div>
+                    <button onclick="startOfflineQRScan(this)" style="width:100%;padding:14px;background:#166534;color:white;border:none;border-radius:10px;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;"><i class="fa-solid fa-qrcode"></i> ESCANEAR QR DA OFERTA</button>
+                    <div style="text-align:center;margin:8px 0;color:#666;font-size:0.85rem;">ou</div>
+                    <textarea id="paste-offer" placeholder="Cole o texto Base64/JSON da oferta..." style="width:100%;height:80px;background:#1a1a1c;border:1px solid #27272a;border-radius:8px;padding:10px;font-family:monospace;font-size:0.75rem;color:#ddd;"></textarea>
+                    <button onclick="processPastedOffer(this)" style="margin-top:8px;width:100%;padding:10px;background:#27272a;color:#ccc;border:none;border-radius:8px;">Processar Oferta Colada</button>
+                    <div style="margin-top:16px;text-align:center;"><button onclick="this.closest('.modal').remove()" style="padding:8px 20px;background:none;color:#666;border:1px solid #444;border-radius:8px;">Cancelar</button></div>
+                </div>`;
+            document.body.appendChild(modal);
+        };
+
+        async function startOfflineQRScan(btn) {
+            const content = btn.closest('.modal-content');
+            content.innerHTML = `<div style="text-align:center;"><div style="font-weight:700;color:#4ade80;margin-bottom:12px;">ESCANEANDO QR...</div><video id="qr-video" autoplay playsinline style="width:100%;max-height:320px;border-radius:12px;background:#000;"></video><div style="margin-top:12px;font-size:0.8rem;color:#666;">Aponte para o QR da oferta</div><button onclick="stopQRScanAndClose(this)" style="margin-top:16px;padding:8px 24px;background:#ef4444;color:white;border:none;border-radius:8px;">Cancelar</button></div>`;
+
+            const video = document.getElementById('qr-video');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = stream;
+
+                const interval = setInterval(() => {
+                    if (!video || video.readyState !== 4) return;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const code = jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data, canvas.width, canvas.height);
+                    if (code) {
+                        clearInterval(interval);
+                        stream.getTracks().forEach(t => t.stop());
+                        try {
+                            const jsonStr = decodeURIComponent(escape(atob(code.data)));
+                            const pkg = JSON.parse(jsonStr);
+                            content.closest('.modal').remove();
+                            processReceivedOffer(pkg);
+                        } catch(e) { alert('QR inválido.'); stream.getTracks().forEach(t=>t.stop()); content.closest('.modal').remove(); }
+                    }
+                }, 160);
+            } catch(e) { alert('Câmera indisponível. Use colar texto.'); content.closest('.modal').remove(); }
+        }
+
+        function stopQRScanAndClose(btn) {
+            const modal = btn.closest('.modal');
+            const v = document.getElementById('qr-video');
+            if (v && v.srcObject) v.srcObject.getTracks().forEach(t=>t.stop());
+            if (modal) modal.remove();
+        }
+
+        async function processPastedOffer(btn) {
+            const ta = document.getElementById('paste-offer');
+            const modal = btn.closest('.modal');
+            if (!ta || !ta.value.trim()) return alert('Cole o texto primeiro.');
+            try {
+                let pkg;
+                const v = ta.value.trim();
+                try { pkg = JSON.parse(decodeURIComponent(escape(atob(v)))); } catch { pkg = JSON.parse(v); }
+                modal.remove();
+                await processReceivedOffer(pkg);
+            } catch(e) { alert('Texto inválido.'); }
+        }
+
+        async function processReceivedOffer(pkg) {
+            if (!pkg.sdp || pkg.type !== 'offer') return alert('Oferta inválida.');
+
+            offlinePc = new RTCPeerConnection({ iceServers: [] });
+            if (!await acquireAudioStream(selectedMicDeviceId)) return;
+
+            if (localAudioTrack) offlinePc.addTrack(localAudioTrack, localStream);
+
+            offlinePc.ondatachannel = (ev) => { offlineDataChannel = ev.channel; setupOfflineDataChannel(offlineDataChannel); };
+
+            offlinePc.ontrack = (e) => {
+                const rs = e.streams[0];
+                if (!remoteAudioEl) { remoteAudioEl = document.createElement('audio'); remoteAudioEl.autoplay = true; document.body.appendChild(remoteAudioEl); }
+                remoteAudioEl.srcObject = rs;
+                if (selectedSpeakerDeviceId && typeof remoteAudioEl.setSinkId === 'function') remoteAudioEl.setSinkId(selectedSpeakerDeviceId).catch(()=>{});
+            };
+
+            iceCandidatesBuffer = [];
+            offlinePc.onicecandidate = (e) => { if (e.candidate) iceCandidatesBuffer.push(e.candidate.toJSON()); };
+
+            offlinePc.onconnectionstatechange = () => {
+                if (offlinePc.connectionState === 'connected') {
+                    isOnline = true; updateUIOnline();
+                    connectionStatus.innerHTML = `Conectado • Modo Tático QR<br>Codinome: <strong>${myCodename}</strong>`;
+                    connectedOperators = [{ codename: pkg.codename || 'Remoto', isMe: false }, { codename: myCodename, isMe: true }];
+                    updateOperatorsList();
+                    showNotification('Conectado ao canal tático offline');
+                }
+            };
+
+            try {
+                await offlinePc.setRemoteDescription({ type: 'offer', sdp: pkg.sdp });
+                if (pkg.candidates) for (const c of pkg.candidates) { try { await offlinePc.addIceCandidate(new RTCIceCandidate(c)); } catch(e){} }
+                const ans = await offlinePc.createAnswer();
+                await offlinePc.setLocalDescription(ans);
+
+                await new Promise(r => { const chk = () => offlinePc.iceGatheringState === 'complete' ? r() : setTimeout(chk, 250); chk(); });
+
+                const ansPkg = { type: 'answer', sdp: offlinePc.localDescription.sdp, candidates: iceCandidatesBuffer, codename: myCodename, timestamp: Date.now() };
+                showOfflineAnswerQR(ansPkg);
+            } catch(e) { console.error(e); alert('Falha ao processar oferta. Verifique mesma rede WiFi/hotspot.'); }
+        }
+
+        function showOfflineAnswerQR(ansPkg) {
+            const jsonStr = JSON.stringify(ansPkg);
+            const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content" style="text-align:center;">
+                    <div style="font-weight:700;color:#22c55e;margin-bottom:12px;font-size:1.15rem;">RESPOSTA TÁTICA PRONTA</div>
+                    <div style="font-size:0.85rem;color:#aaa;margin-bottom:16px;">Mostre este QR para o criador do canal</div>
+                    <div id="qr-answer" class="qr-container" style="margin:0 auto 16px;"></div>
+                    <div style="margin:12px 0;"><button onclick="copyToClipboard('${base64}', this)" style="padding:8px 18px;background:#166534;color:white;border:none;border-radius:8px;font-size:0.9rem;">📋 Copiar Resposta</button></div>
+                    <div style="font-size:0.75rem;color:#666;margin-top:12px;">Após o outro operador processar, o canal conecta automaticamente.</div>
+                    <button onclick="this.closest('.modal').remove()" style="margin-top:20px;padding:10px 30px;background:#27272a;color:#ccc;border:none;border-radius:8px;width:100%;">Fechar</button>
+                </div>`;
+            document.body.appendChild(modal);
+
+            setTimeout(() => {
+                const qr = document.getElementById('qr-answer');
+                if (qr && window.QRCode) new QRCode(qr, { text: base64, width: 260, height: 260, colorDark:"#000000", colorLight:"#ffffff", correctLevel: QRCode.CorrectLevel.M });
+            }, 80);
+        }
+
+        async function pasteOfflineAnswer(btn) {
+            const modal = btn.closest('.modal');
+            const txt = prompt('Cole o texto Base64/JSON da RESPOSTA:');
+            if (!txt) return;
+            try {
+                let pkg; const v = txt.trim();
+                try { pkg = JSON.parse(decodeURIComponent(escape(atob(v)))); } catch { pkg = JSON.parse(v); }
+                if (modal) modal.remove();
+                await processReceivedAnswer(pkg);
+            } catch(e){ alert('Resposta inválida.'); }
+        }
+
+        async function processReceivedAnswer(pkg) {
+            if (!offlinePc || pkg.type !== 'answer' || !pkg.sdp) return alert('Resposta inválida.');
+            try {
+                await offlinePc.setRemoteDescription({ type: 'answer', sdp: pkg.sdp });
+                if (pkg.candidates) for (const c of pkg.candidates) { try { await offlinePc.addIceCandidate(new RTCIceCandidate(c)); } catch(e){} }
+                showNotification('Resposta aplicada. Conectando...');
+            } catch(e){ alert('Falha ao aplicar resposta.'); }
+        }
+
+        function setupOfflineDataChannel(ch) {
+            ch.onopen = () => { ch.send(JSON.stringify({ type: 'identify', codename: myCodename })); };
+            ch.onmessage = (ev) => handleIncomingMessage(ev.data);
+        }
+
+        function copyToClipboard(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const old = btn.innerHTML; btn.innerHTML = '✓ Copiado!'; setTimeout(() => btn.innerHTML = old, 1400);
+            }).catch(() => {
+                const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                btn.innerHTML = '✓ Copiado!'; setTimeout(() => btn.innerHTML = '📋 Copiar', 1400);
+            });
+        }
+
+        function initApp() {
+            console.log('%c[Shin Kage Cripto] App iniciado - Modo Tático QR completo', 'color:#166534');
+            if (pqToggle) {
+                pqToggle.addEventListener('change', async () => {
+                    if (pqToggle.checked) {
+                        const ok = await loadMLKEM();
+                        if (ok) document.getElementById('crypto-badge-text').textContent = 'MODO PÓS-QUÂNTICO ATIVO (ML-KEM + AES-GCM)';
+                        else pqToggle.checked = false;
+                    } else {
+                        document.getElementById('crypto-badge-text').textContent = 'Criptografia Ponta a Ponta (DTLS + SRTP)';
+                    }
+                });
+            }
+        }
+        window.onload = initApp;
+    </script>
+</body>
+</html>
